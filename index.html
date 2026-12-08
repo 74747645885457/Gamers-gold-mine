@@ -48,7 +48,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
     <button data-page="games">Games</button>
     <button data-page="store">Cosmetic Store</button>
     <button data-page="rankings">Rankings</button>
-    <button data-page="profile">My Profile</button><button data-page="creator">Creator</button>
+    <button data-page="profile">My Profile</button><button data-page="creator" id="creatorNav" style="display:none">Creator</button>
   </nav>
   <div class="user-area" id="userArea"><button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button></div>
 </header>
@@ -114,7 +114,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
   <div class="notice" style="margin-bottom:18px">New accounts can only change their display name for free. Other profile options are locked until a cosmetic is purchased. Real-money checkout is not connected yet, so purchases and unlocks are not active until secure checkout and server-side order verification are configured.</div>
   <div class="panel form-panel" style="margin-bottom:18px">
     <div class="eyebrow">MONTHLY ROTATION</div><h3 id="shopMonthTitle">This month's featured cosmetics</h3>
-    <p id="shopRefreshNote" class="muted">Five fresh cosmetics rotate into the shop each month. Owned cosmetics are hidden from the shop.</p>
+    <p id="shopRefreshNote" class="muted">Five unique cosmetics are stocked each month. Buying one leaves four, then three, then two, then one, then none. No replacements until next month.</p>
   </div>
   <div id="monthlyShopItems" class="games-grid"></div>
   <div class="panel form-panel" style="margin-top:22px">
@@ -150,6 +150,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="primary" type="submit">Save profile</button><button class="secondary" type="button" onclick="resetProfileForm()">Reset changes</button></div>
       </form>
     </div>
+    <div id="nameplatesPanel" class="panel" style="display:none;padding:20px;margin:18px 0"><div class="eyebrow">PROFILE REWARDS</div><h3>Your nameplates</h3><p class="muted">Earned nameplates appear here once you qualify.</p><div id="earnedNameplates" style="display:flex;gap:10px;flex-wrap:wrap"></div></div>
     <div class="section-head"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Your discoveries</h2><p>Posts you've shared with GAMEHUB.</p></div></div>
     <div id="myProfilePosts"></div>
   </div>
@@ -199,6 +200,8 @@ const GAMES=[
 const KEY_CUSTOM_GAMES="gamehub_custom_games_v1";
 try { GAMES.push(...JSON.parse(localStorage.getItem(KEY_CUSTOM_GAMES)||"[]")); } catch(e) {}
 const KEY_POSTS="gamehub_posts_v1",KEY_USERS="gamehub_users_v1",KEY_SESSION="gamehub_session_v1";
+// Set this to the exact GAMEHUB account username that belongs to the site owner.
+const OWNER_USERNAME="";
 let activeGame="All games",currentUser=localStorage.getItem(KEY_SESSION)||"";
 let posts=JSON.parse(localStorage.getItem(KEY_POSTS)||"[]");
 let users=JSON.parse(localStorage.getItem(KEY_USERS)||"{}");
@@ -209,7 +212,7 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");
 function storeSetupNotice(){toast("Real checkout is not connected. No payment has been taken.");}
 function statsSetupNotice(){toast("Authorized game-stat connections need backend setup first.");}
 function renderRankPreview(){const el=$("rankPreview");if(el)el.textContent="No verified "+$("rankGame").value+" statistics are connected yet. Rankings will appear after an authorized integration is configured.";}
-function showPage(id){if(id==="profile")renderProfile();if(id==="store")renderCosmeticCollection();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="community")renderFeed();if(id==="rankings")renderRankPreview();if(id==="post"&&!currentUser){toast("Log in or create an account to post.");showPage("login");return}window.scrollTo({top:0,behavior:"smooth"})}
+function showPage(id){if(id==="creator"&&!isSiteOwner()){toast("The Creator Dashboard is private to the site owner.");id="home";}if(id==="profile")renderProfile();if(id==="store")renderCosmeticCollection();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="community")renderFeed();if(id==="rankings")renderRankPreview();if(id==="post"&&!currentUser){toast("Log in or create an account to post.");showPage("login");return}window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function gameCard(g){return `<article class="game-card" style="--glow:${g.color}" onclick="openGame('${escapeHTML(g.name)}')">${g.image?`<img src="${g.image}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:12px">`:`<div class="game-icon">${escapeHTML(g.icon||"🎮")}</div>`}<h3>${escapeHTML(g.name)}</h3><small>${escapeHTML(g.desc||"Community discoveries")}</small></article>`}
 $("homeGames").innerHTML=GAMES.slice(0,4).map(gameCard).join("");$("allGames").innerHTML=GAMES.map(gameCard).join("");
@@ -302,31 +305,43 @@ const COSMETIC_CATEGORIES=[
   {id:"auras",name:"Auras",items:["Solar Flare","Void Mist","Thunder Halo","Frostfire","Dragon Breath","Phantom Smoke","Cosmic Dust","Spirit Flame","Tidal Glow","Shadow Veil"]},
   {id:"effects",name:"Profile Effects",items:["Falling Stars","Digital Rain","Floating Runes","Glowing Particles","Pixel Sparks","Aurora Waves","Orbiting Moons","Fireflies","Hologram Scan","Meteor Shower"]}
 ];
+// Each category has 10 themes x 30 distinct designs = 300 individually named cosmetics.
+// These are separate designs, not upgrade ranks or MK variants.
+const COSMETIC_DESIGNS=[
+  "Afterglow","Arctic Bloom","Ashen Eclipse","Aurora Crown","Blackout","Blue Comet","Celestial Gate","Crimson Orbit","Crystal Storm","Dawn Breaker",
+  "Deep Space","Dusk Runner","Echo Chamber","Emerald Pulse","Eternal Night","Feral Moon","Firestorm","Galaxy Forge","Ghostlight","Glacier Heart",
+  "Inferno Bloom","Iron Tempest","Jade Mirage","Lunar Tide","Midnight Circuit","Obsidian Veil","Phantom Bloom","Quantum Rift","Radiant Nova","Wildfire"
+];
 const COSMETIC_CATALOG=[];
 COSMETIC_CATEGORIES.forEach((cat,ci)=>{
   for(let i=0;i<300;i++){
-    const base=cat.items[i%cat.items.length];
-    const tier=Math.floor(i/cat.items.length)+1;
-    COSMETIC_CATALOG.push({id:`${cat.id}-${String(i+1).padStart(3,"0")}`,category:cat.id,categoryName:cat.name,name:`${base} ${tier>1?"Mk. "+tier:""}`.trim(),icon:["🎭","🌌","✨","⚡","🐉","💠","🔥","👑","🛡️","🌠"][((i+ci*3)%10)],price:[1.49,1.99,2.49,2.99,3.49,3.99][(i+ci)%6]});
+    const base=cat.items[Math.floor(i/COSMETIC_DESIGNS.length)];
+    const design=COSMETIC_DESIGNS[i%COSMETIC_DESIGNS.length];
+    COSMETIC_CATALOG.push({id:`${cat.id}-${String(i+1).padStart(3,"0")}`,category:cat.id,categoryName:cat.name,name:`${design} ${base}`,icon:["🎭","🌌","✨","⚡","🐉","💠","🔥","👑","🛡️","🌠"][((i+ci*3)%10)],price:[1.49,1.99,2.49,2.99,3.49,3.99][(i+ci)%6]});
   }
 });
 function ownedCosmetics(){const p=currentProfile();return p&&p.cosmeticsOwned?p.cosmeticsOwned:[];}
 function monthSerial(){const d=new Date();return d.getFullYear()*12+d.getMonth();}
 function monthlyFeatured(){
-  const serial=monthSerial(),owned=new Set(ownedCosmetics()),total=COSMETIC_CATALOG.length;
-  let result=[],cursor=(serial*5)%total,tries=0;
-  while(result.length<5&&tries<total){const item=COSMETIC_CATALOG[(cursor+tries)%total];if(!owned.has(item.id)&&!result.some(x=>x.id===item.id))result.push(item);tries++;}
-  return result;
+  const p=currentProfile();if(!p)return [];
+  const serial=monthSerial(),owned=new Set(ownedCosmetics());
+  // Lock in this user's five monthly items. Buying one removes it; it is NOT replaced until next month.
+  if(!p.shopRotation||p.shopRotation.month!==serial){
+    const total=COSMETIC_CATALOG.length,ids=[];let cursor=(serial*5)%total,tries=0;
+    while(ids.length<5&&tries<total){const item=COSMETIC_CATALOG[(cursor+tries)%total];if(!owned.has(item.id))ids.push(item.id);tries++;}
+    p.shopRotation={month:serial,ids};save();
+  }
+  return (p.shopRotation.ids||[]).filter(id=>!owned.has(id)).map(id=>COSMETIC_CATALOG.find(c=>c.id===id)).filter(Boolean);
 }
 function renderCosmeticCollection(){
   const title=$("shopMonthTitle"),note=$("shopRefreshNote"),shop=$("monthlyShopItems"),status=$("collectionStatus"),list=$("collectionItems");
   if(!shop||!list)return;
   const d=new Date(),month=d.toLocaleString(undefined,{month:"long",year:"numeric"}),owned=new Set(ownedCosmetics());
-  if(title)title.textContent=month+" — five featured cosmetics";
-  if(note)note.textContent="Five new items rotate in each month. Anything you own is automatically removed from shop recommendations; your purchases stay yours.";
+  if(title)title.textContent=month+" — monthly shop stock";
+  if(note)note.textContent="Five unique items are stocked for the month. Each purchase removes one from this month’s shelf; the empty space stays empty until next month. Owned items never appear again.";
   const featured=monthlyFeatured();
-  shop.innerHTML=featured.length?featured.map(c=>`<article class="game-card"><div style="font-size:40px">${c.icon}</div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><p>Individual cosmetic unlock</p><strong>$${c.price.toFixed(2)}</strong><p><button class="primary" onclick="demoUnlockCosmetic('${c.id}')">Demo unlock — no charge</button></p></article>`).join(""):`<p class="muted">You own all currently featured items. Check back next month for new cosmetics.</p>`;
-  if(status)status.textContent=`You own ${owned.size} cosmetics. Your collection never expires when the shop refreshes.`;
+  shop.innerHTML=featured.length?featured.map(c=>`<article class="game-card"><div style="font-size:40px">${c.icon}</div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><p>Individual cosmetic unlock</p><strong>$${c.price.toFixed(2)}</strong><p><button class="primary" onclick="demoUnlockCosmetic('${c.id}')">Demo unlock — no charge</button></p></article>`).join(""):`<p class="muted">This month’s five-item stock is sold out. New cosmetics arrive next month.</p>`;
+  if(status)status.textContent=`You own ${owned.size} cosmetics. The shop started with five items this month; each one you unlock permanently leaves this month’s stock. Your collection never expires.`;
   const items=COSMETIC_CATALOG.filter(c=>owned.has(c.id));
   list.innerHTML=items.length?items.map(c=>`<article class="game-card"><div style="font-size:34px">${c.icon}</div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><strong>OWNED</strong></article>`).join(""):`<p class="muted">You haven't unlocked any cosmetics yet.</p>`;
 }
@@ -335,8 +350,25 @@ function demoUnlockCosmetic(id){
   const item=COSMETIC_CATALOG.find(c=>c.id===id);if(!item)return;
   const p=currentProfile();if(!p.cosmeticsOwned)p.cosmeticsOwned=[];
   if(p.cosmeticsOwned.includes(id)){toast("You already own this cosmetic.");renderCosmeticCollection();return;}
-  p.cosmeticsOwned.push(id);save();renderCosmeticCollection();
+  p.cosmeticsOwned.push(id);save();renderCosmeticCollection();renderNameplates();
   toast(item.name+" unlocked! It has been removed from the shop.");
+}
+function isSiteOwner(){return !!currentUser && !!OWNER_USERNAME && currentUser.toLowerCase()===OWNER_USERNAME.toLowerCase();}
+function updateCreatorAccess(){const b=$("creatorNav");if(b)b.style.display=isSiteOwner()?"inline-flex":"none";}
+function earnedNameplates(){
+  const mine=posts.filter(p=>p.author===currentUser).length;
+  const owned=new Set(ownedCosmetics());
+  const earned=[];
+  if(mine>=100)earned.push("Dedicated gamer");
+  if(owned.size>=COSMETIC_CATALOG.length)earned.push("Overachiever");
+  return earned;
+}
+function renderNameplates(){
+  const panel=$("nameplatesPanel"),list=$("earnedNameplates");if(!panel||!list)return;
+  const earned=earnedNameplates();
+  // Keep the entire nameplate feature invisible until the player earns at least one.
+  panel.style.display=earned.length?"block":"none";
+  list.innerHTML=earned.map(n=>`<span class="tag" style="padding:9px 14px;border:1px solid var(--accent)">${n}</span>`).join("");
 }
 function currentProfile(){
   if(!currentUser)return null;
@@ -380,6 +412,7 @@ function renderProfile(){
   if(!currentUser)return;
   loadProfileForm();
   const mine=posts.filter(p=>p.author===currentUser).sort((a,b)=>b.created-a.created);
+  renderNameplates();
   $("myProfilePosts").innerHTML=mine.length?mine.map(p=>`<article class="post"><div class="post-top"><span class="tag">${escapeHTML(p.game)}</span><span class="muted">${new Date(p.created).toLocaleDateString()}</span></div><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p><div class="muted">♡ ${p.likes.length} likes</div></article>`).join(""):`<div class="profile-post-empty">You haven't posted any discoveries yet.</div>`;
 }
 function resetProfileForm(){loadProfileForm();toast("Unsaved changes were reset.");}
@@ -395,7 +428,7 @@ $("profileForm").addEventListener("submit",e=>{
 });
 
 function logout(){currentUser="";localStorage.removeItem(KEY_SESSION);updateUser();toast("You have logged out.");showPage("home")}
-function updateUser(){const p=currentProfile();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="font-size:18px;vertical-align:middle">${escapeHTML(p?.avatar||"🎮")}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
+function updateUser(){const p=currentProfile();updateCreatorAccess();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="font-size:18px;vertical-align:middle">${escapeHTML(p?.avatar||"🎮")}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
 updateUser();
 function unlockSecretPlanetSet(){
   if(!currentUser){toast("Log in first to claim the secret cosmetic set.");showPage("login");return;}
