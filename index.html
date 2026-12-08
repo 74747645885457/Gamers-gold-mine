@@ -84,6 +84,25 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
 <section id="games" class="page">
   <div class="section-head"><div><div class="eyebrow">Game directory</div><h2>Explore by game</h2><p>Every discovery is filed into its matching game feed.</p></div></div>
   <div class="games-grid" id="allGames"></div>
+  <div class="panel form-panel" style="margin-top:24px">
+    <div class="eyebrow">Missing your favorite?</div>
+    <h2 style="margin:8px 0">Add a game to GAMEHUB</h2>
+    <p class="muted">Suggest a game by entering its name and optionally adding its cover picture. This starter version saves it only in this browser.</p>
+    <form id="suggestGameForm">
+      <label for="suggestGameName">Game name</label>
+      <input class="field" id="suggestGameName" maxlength="45" placeholder="Enter the game's name" required>
+      <label for="suggestGameDesc">Short description</label>
+      <input class="field" id="suggestGameDesc" maxlength="90" placeholder="What can players share about this game?">
+      <label for="suggestGameIcon">Game icon (emoji)</label>
+      <input class="field" id="suggestGameIcon" maxlength="4" value="🎮" placeholder="🎮">
+      <label for="suggestGameImage">Upload cover picture (optional)</label>
+      <input class="field" id="suggestGameImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+      <div class="notice">Only upload a game's title/cover artwork—not the actual game, installer, or copyrighted game files.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button class="primary" type="submit">＋ Add game</button>
+      </div>
+    </form>
+  </div>
 </section>
 
 <section id="store" class="page">
@@ -169,12 +188,14 @@ const GAMES=[
  {name:"Terraria",icon:"🌳",color:"#75d98b",desc:"Loot, biomes & discoveries"},
  {name:"Other Games",icon:"🎮",color:"#43b8ff",desc:"Finds from every other game"}
 ];
+const KEY_CUSTOM_GAMES="gamehub_custom_games_v1";
+try { GAMES.push(...JSON.parse(localStorage.getItem(KEY_CUSTOM_GAMES)||"[]")); } catch(e) {}
 const KEY_POSTS="gamehub_posts_v1",KEY_USERS="gamehub_users_v1",KEY_SESSION="gamehub_session_v1";
 let activeGame="All games",currentUser=localStorage.getItem(KEY_SESSION)||"";
 let posts=JSON.parse(localStorage.getItem(KEY_POSTS)||"[]");
 let users=JSON.parse(localStorage.getItem(KEY_USERS)||"{}");
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY_POSTS,JSON.stringify(posts));localStorage.setItem(KEY_USERS,JSON.stringify(users))}
+function save(){localStorage.setItem(KEY_POSTS,JSON.stringify(posts));localStorage.setItem(KEY_USERS,JSON.stringify(users));localStorage.setItem(KEY_CUSTOM_GAMES,JSON.stringify(GAMES.filter(g=>g.custom)))}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2400)}
 function storeSetupNotice(){toast("Real checkout is not connected. No payment has been taken.");}
@@ -182,7 +203,7 @@ function statsSetupNotice(){toast("Authorized game-stat connections need backend
 function renderRankPreview(){const el=$("rankPreview");if(el)el.textContent="No verified "+$("rankGame").value+" statistics are connected yet. Rankings will appear after an authorized integration is configured.";}
 function showPage(id){if(id==="profile")renderProfile();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="community")renderFeed();if(id==="rankings")renderRankPreview();if(id==="post"&&!currentUser){toast("Log in or create an account to post.");showPage("login");return}window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-function gameCard(g){return `<article class="game-card" style="--glow:${g.color}" onclick="openGame('${escapeHTML(g.name)}')"><div class="game-icon">${g.icon}</div><h3>${escapeHTML(g.name)}</h3><small>${escapeHTML(g.desc)}</small></article>`}
+function gameCard(g){return `<article class="game-card" style="--glow:${g.color}" onclick="openGame('${escapeHTML(g.name)}')">${g.image?`<img src="${g.image}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:12px">`:`<div class="game-icon">${escapeHTML(g.icon||"🎮")}</div>`}<h3>${escapeHTML(g.name)}</h3><small>${escapeHTML(g.desc||"Community discoveries")}</small></article>`}
 $("homeGames").innerHTML=GAMES.slice(0,4).map(gameCard).join("");$("allGames").innerHTML=GAMES.map(gameCard).join("");
 $("gameSelect").innerHTML=GAMES.map(g=>`<option>${g.name}</option>`).join("");
 function makeSidebar(){let choices=["All games",...GAMES.map(g=>g.name)];$("sideLinks").innerHTML=choices.map(n=>`<button class="side-link ${activeGame===n?"active":""}" onclick="setGame('${escapeHTML(n)}')">${n}<span>${n==="All games"?posts.length:posts.filter(p=>p.game===n).length}</span></button>`).join("")}
@@ -199,6 +220,41 @@ function renderFeed(){
 function likePost(id){if(!currentUser){toast("Log in to like discoveries.");showPage("login");return}let p=posts.find(x=>x.id===id);if(!p)return;if(p.likes.includes(currentUser))p.likes=p.likes.filter(x=>x!==currentUser);else p.likes.push(currentUser);save();renderFeed()}
 function copyPost(id){let p=posts.find(x=>x.id===id);if(!p)return;let s=`${p.title}\nGame: ${p.game}\nBy: ${p.author}\n\n${p.body}`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast("Discovery copied!")).catch(()=>toast("Copy isn't available here."));else toast("Clipboard isn't available in this browser.")}
 $("postForm").addEventListener("submit",e=>{e.preventDefault();if(!currentUser){showPage("login");return}let p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),game:$("gameSelect").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim(),type:$("postType").value,tag:$("postTag").value.trim(),author:currentUser,created:Date.now(),likes:[]};if(!p.title||!p.body)return;posts.unshift(p);save();e.target.reset();activeGame=p.game;toast("Your discovery was published!");showPage("community");setGame(p.game)});
+$("suggestGameForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("suggestGameName").value.trim();
+ const desc=$("suggestGameDesc").value.trim()||"Community discoveries";
+ const icon=$("suggestGameIcon").value.trim()||"🎮";
+ if(!name){toast("Please enter a game name.");return}
+ if(GAMES.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast("That game is already in the directory.");return}
+ const file=$("suggestGameImage").files[0];
+ if(file && !file.type.startsWith("image/")){toast("Please choose an image file.");return}
+ if(file && file.size>700*1024){toast("Please use a cover picture smaller than 700 KB.");return}
+ const addGame=image=>{
+   const game={name,desc,icon,color:"#43b8ff",custom:true};
+   if(image)game.image=image;
+   GAMES.push(game);
+   try { save(); } catch(err) {
+     GAMES.pop();
+     toast("That image is too large for this browser's local storage. Try a smaller image.");
+     return;
+   }
+   $("allGames").innerHTML=GAMES.map(gameCard).join("");
+   $("homeGames").innerHTML=GAMES.slice(0,4).map(gameCard).join("");
+   $("gameSelect").innerHTML=GAMES.map(g=>`<option>${escapeHTML(g.name)}</option>`).join("");
+   $("gameSelect").value=name;
+   $("statGames").textContent=GAMES.length;
+   e.target.reset();
+   $("suggestGameIcon").value="🎮";
+   toast(name+" was added to your game directory!");
+ };
+ if(file){
+   const reader=new FileReader();
+   reader.onload=()=>addGame(reader.result);
+   reader.onerror=()=>toast("The cover picture could not be read.");
+   reader.readAsDataURL(file);
+ } else addGame("");
+});
 $("registerForm").addEventListener("submit",e=>{e.preventDefault();let name=$("regName").value.trim(),pass=$("regPass").value;if(name.length<3||pass.length<6){toast("Username needs 3 characters and password 6.");return}let key=name.toLowerCase();if(users[key]){toast("That username is already taken on this browser.");return}users[key]={name,password:pass};currentUser=name;localStorage.setItem(KEY_SESSION,name);save();updateUser();toast("Welcome to GAMEHUB, "+name+"!");showPage("community")});
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();let name=$("loginName").value.trim(),pass=$("loginPass").value,u=users[name.toLowerCase()];if(!u||u.password!==pass){toast("Username or password is incorrect.");return}currentUser=u.name;localStorage.setItem(KEY_SESSION,currentUser);updateUser();toast("You're logged in!");showPage("community")});
 
@@ -246,7 +302,7 @@ $("profileForm").addEventListener("submit",e=>{
 
 function logout(){currentUser="";localStorage.removeItem(KEY_SESSION);updateUser();toast("You have logged out.");showPage("home")}
 function updateUser(){const p=currentProfile();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="font-size:18px;vertical-align:middle">${escapeHTML(p?.avatar||"🎮")}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
-updateUser();$("statPosts").textContent=posts.length;makeSidebar();renderFeed();
+updateUser();$("statPosts").textContent=posts.length;$("statGames").textContent=GAMES.length;makeSidebar();renderFeed();
 </script>
 </body>
 </html>
