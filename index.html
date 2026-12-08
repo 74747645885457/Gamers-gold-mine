@@ -18,6 +18,21 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.topbar{height:7
 footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;margin-top:50px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#17263a;border:1px solid #416287;padding:12px 18px;border-radius:12px;z-index:50;transition:.25s;box-shadow:var(--shadow);pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:850px){.hero{grid-template-columns:1fr;padding-top:55px}.hero-art{height:260px}.games-grid{grid-template-columns:repeat(2,1fr)}.content-layout{grid-template-columns:1fr}.sidebar{position:static}.sidebar .side-links{display:grid;grid-template-columns:repeat(2,1fr)}.nav{gap:0}.nav button{padding:8px;font-size:12px}}
 @media(max-width:560px){.topbar{height:auto;min-height:66px;flex-wrap:wrap;padding:12px 4vw;gap:8px}.nav{order:3;width:100%;overflow:auto}.user-area{margin-left:auto}.hero h1{letter-spacing:-2px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:20px}.form-row{grid-template-columns:1fr}.games-grid{gap:9px}.game-card{padding:13px}.section-head{align-items:start;flex-direction:column}}
+
+.profile-preview{overflow:hidden;border:1px solid #344b69;border-radius:16px;background:#101a2b}
+.profile-banner{height:135px;transition:background .2s}
+.profile-preview-main{display:flex;gap:16px;align-items:center;padding:0 20px 18px}
+.profile-big-avatar{width:82px;height:82px;margin-top:-34px;position:relative;display:grid;place-items:center;font-size:43px;border-radius:22px;background:#0c1727;border:4px solid #101a2b;box-shadow:0 0 0 2px var(--profile-accent,#43b8ff)}
+.profile-preview-main h2{margin:10px 0 3px;color:var(--profile-accent,#43b8ff)}
+.profile-preview-main p{margin:0;color:#b8c8df;line-height:1.5;overflow-wrap:anywhere}
+.accent-blue{--profile-accent:#43b8ff}.accent-purple{--profile-accent:#a78bfa}.accent-green{--profile-accent:#62e68c}.accent-red{--profile-accent:#ff647c}.accent-gold{--profile-accent:#ffd166}.accent-pink{--profile-accent:#ff70c8}
+.banner-space{background:radial-gradient(circle at 75% 30%,#7c4dff99,transparent 28%),linear-gradient(120deg,#07152c,#183c67,#24134b)}
+.banner-cyber{background:repeating-linear-gradient(90deg,#102e4c 0 2px,transparent 2px 38px),repeating-linear-gradient(0deg,#102e4c 0 2px,transparent 2px 38px),linear-gradient(120deg,#061321,#063e50,#17123b)}
+.banner-sunset{background:linear-gradient(115deg,#32104e,#a43d79 48%,#ff9c58)}
+.banner-ice{background:linear-gradient(115deg,#071c36,#237da0 50%,#b5f5ff)}
+.banner-ember{background:radial-gradient(circle at 75% 40%,#ffb34788,transparent 25%),linear-gradient(115deg,#210c16,#7a241c,#30101e)}
+.profile-post-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #354968;border-radius:14px}
+
 </style>
 </head>
 <body>
@@ -30,7 +45,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
     <button data-page="games">Games</button>
     <button data-page="store">Cosmetic Store</button>
     <button data-page="rankings">Rankings</button>
-    <button data-page="creator">Creator</button>
+    <button data-page="profile">My Profile</button><button data-page="creator">Creator</button>
   </nav>
   <div class="user-area" id="userArea"><button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button></div>
 </header>
@@ -83,6 +98,36 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
     <article class="game-card"><div style="font-size:44px">🐉</div><h3>Dragon Aura</h3><p>Legendary animated avatar aura</p><strong>$4.99</strong><p><button class="secondary" onclick="storeSetupNotice()">Checkout setup required</button></p></article>
   </div>
 </section>
+
+<section id="profile" class="page">
+  <div class="section-head"><div><div class="eyebrow">YOUR GAMING IDENTITY</div><h2>My Profile</h2><p>Build a profile that shows the community who you are.</p></div></div>
+  <div id="profileGuest" class="panel form-panel" style="display:none"><h3>Log in to customize your profile</h3><p class="muted">Your profile settings are saved to your account in this browser.</p><button class="primary" onclick="showPage('login')">Log in</button></div>
+  <div id="profileContent" style="display:none">
+    <div class="panel" style="padding:24px;margin-bottom:18px">
+      <div id="profilePreview" class="profile-preview accent-blue">
+        <div class="profile-banner banner-space" id="previewBanner"></div>
+        <div class="profile-preview-main"><div class="profile-big-avatar" id="previewAvatar">🎮</div><div><h2 id="previewName">Player</h2><p id="previewBio">Your bio will appear here.</p></div></div>
+      </div>
+      <div class="notice">Live preview — your changes appear here before you save them.</div>
+    </div>
+    <div class="panel form-panel">
+      <form id="profileForm">
+        <h3 style="margin-top:0">Edit your profile</h3>
+        <label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" maxlength="24" placeholder="How other players see you" required>
+        <label for="profileBio">About me</label><textarea class="field" id="profileBio" maxlength="240" placeholder="Tell the community what games you play, what you enjoy, or what you're hunting for..."></textarea>
+        <div class="form-row">
+          <div><label for="profileAvatar">Avatar</label><select class="field" id="profileAvatar"><option>🎮</option><option>👾</option><option>🐉</option><option>🤖</option><option>🦊</option><option>🐺</option><option>💀</option><option>⚔️</option><option>🚀</option><option>👑</option><option>🔥</option><option>🌌</option></select></div>
+          <div><label for="profileColor">Profile accent</label><select class="field" id="profileColor"><option value="blue">Neon blue</option><option value="purple">Electric purple</option><option value="green">Toxic green</option><option value="red">Crimson red</option><option value="gold">Gold</option><option value="pink">Hot pink</option></select></div>
+        </div>
+        <label for="profileBanner">Profile banner</label><select class="field" id="profileBanner"><option value="space">Deep space</option><option value="cyber">Cyber grid</option><option value="sunset">Neon sunset</option><option value="ice">Frozen world</option><option value="ember">Ember storm</option></select>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="primary" type="submit">Save profile</button><button class="secondary" type="button" onclick="resetProfileForm()">Reset changes</button></div>
+      </form>
+    </div>
+    <div class="section-head"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Your discoveries</h2><p>Posts you've shared with GAMEHUB.</p></div></div>
+    <div id="myProfilePosts"></div>
+  </div>
+</section>
+
 <section id="rankings" class="page">
   <div class="section-head"><div><div class="eyebrow">PLAYER LEADERBOARDS</div><h2>GAMEHUB Rankings</h2><p>Rankings will use game statistics that players explicitly authorize GAMEHUB to access.</p></div></div>
   <div class="panel" style="padding:22px;margin-bottom:18px">
@@ -135,7 +180,7 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");
 function storeSetupNotice(){toast("Real checkout is not connected. No payment has been taken.");}
 function statsSetupNotice(){toast("Authorized game-stat connections need backend setup first.");}
 function renderRankPreview(){const el=$("rankPreview");if(el)el.textContent="No verified "+$("rankGame").value+" statistics are connected yet. Rankings will appear after an authorized integration is configured.";}
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="community")renderFeed();if(id==="rankings")renderRankPreview();if(id==="post"&&!currentUser){toast("Log in or create an account to post.");showPage("login");return}window.scrollTo({top:0,behavior:"smooth"})}
+function showPage(id){if(id==="profile")renderProfile();document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="community")renderFeed();if(id==="rankings")renderRankPreview();if(id==="post"&&!currentUser){toast("Log in or create an account to post.");showPage("login");return}window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 function gameCard(g){return `<article class="game-card" style="--glow:${g.color}" onclick="openGame('${escapeHTML(g.name)}')"><div class="game-icon">${g.icon}</div><h3>${escapeHTML(g.name)}</h3><small>${escapeHTML(g.desc)}</small></article>`}
 $("homeGames").innerHTML=GAMES.slice(0,4).map(gameCard).join("");$("allGames").innerHTML=GAMES.map(gameCard).join("");
@@ -156,8 +201,51 @@ function copyPost(id){let p=posts.find(x=>x.id===id);if(!p)return;let s=`${p.tit
 $("postForm").addEventListener("submit",e=>{e.preventDefault();if(!currentUser){showPage("login");return}let p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),game:$("gameSelect").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim(),type:$("postType").value,tag:$("postTag").value.trim(),author:currentUser,created:Date.now(),likes:[]};if(!p.title||!p.body)return;posts.unshift(p);save();e.target.reset();activeGame=p.game;toast("Your discovery was published!");showPage("community");setGame(p.game)});
 $("registerForm").addEventListener("submit",e=>{e.preventDefault();let name=$("regName").value.trim(),pass=$("regPass").value;if(name.length<3||pass.length<6){toast("Username needs 3 characters and password 6.");return}let key=name.toLowerCase();if(users[key]){toast("That username is already taken on this browser.");return}users[key]={name,password:pass};currentUser=name;localStorage.setItem(KEY_SESSION,name);save();updateUser();toast("Welcome to GAMEHUB, "+name+"!");showPage("community")});
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();let name=$("loginName").value.trim(),pass=$("loginPass").value,u=users[name.toLowerCase()];if(!u||u.password!==pass){toast("Username or password is incorrect.");return}currentUser=u.name;localStorage.setItem(KEY_SESSION,currentUser);updateUser();toast("You're logged in!");showPage("community")});
+
+function currentProfile(){
+  if(!currentUser)return null;
+  const u=users[currentUser.toLowerCase()];if(!u)return null;
+  if(!u.profile)u.profile={displayName:u.name,bio:"",avatar:"🎮",color:"blue",banner:"space"};
+  return u.profile;
+}
+function applyProfilePreview(p){
+  if(!p)return;
+  $("previewName").textContent=p.displayName||currentUser;
+  $("previewBio").textContent=p.bio||"Your bio will appear here.";
+  $("previewAvatar").textContent=p.avatar||"🎮";
+  $("previewBanner").className="profile-banner banner-"+(p.banner||"space");
+  $("profilePreview").className="profile-preview accent-"+(p.color||"blue");
+}
+function loadProfileForm(){
+  const p=currentProfile();if(!p)return;
+  $("profileDisplayName").value=p.displayName||currentUser;
+  $("profileBio").value=p.bio||"";
+  $("profileAvatar").value=p.avatar||"🎮";
+  $("profileColor").value=p.color||"blue";
+  $("profileBanner").value=p.banner||"space";
+  applyProfilePreview(p);
+}
+function previewProfileForm(){
+  applyProfilePreview({displayName:$("profileDisplayName").value.trim()||currentUser,bio:$("profileBio").value,avatar:$("profileAvatar").value,color:$("profileColor").value,banner:$("profileBanner").value});
+}
+function renderProfile(){
+  $("profileGuest").style.display=currentUser?"none":"block";
+  $("profileContent").style.display=currentUser?"block":"none";
+  if(!currentUser)return;
+  loadProfileForm();
+  const mine=posts.filter(p=>p.author===currentUser).sort((a,b)=>b.created-a.created);
+  $("myProfilePosts").innerHTML=mine.length?mine.map(p=>`<article class="post"><div class="post-top"><span class="tag">${escapeHTML(p.game)}</span><span class="muted">${new Date(p.created).toLocaleDateString()}</span></div><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p><div class="muted">♡ ${p.likes.length} likes</div></article>`).join(""):`<div class="profile-post-empty">You haven't posted any discoveries yet.</div>`;
+}
+function resetProfileForm(){loadProfileForm();toast("Unsaved changes were reset.");}
+["profileDisplayName","profileBio","profileAvatar","profileColor","profileBanner"].forEach(id=>{$(id).addEventListener("input",previewProfileForm);$(id).addEventListener("change",previewProfileForm);});
+$("profileForm").addEventListener("submit",e=>{
+  e.preventDefault();if(!currentUser)return;
+  const p=currentProfile();p.displayName=$("profileDisplayName").value.trim()||currentUser;p.bio=$("profileBio").value.trim();p.avatar=$("profileAvatar").value;p.color=$("profileColor").value;p.banner=$("profileBanner").value;
+  save();applyProfilePreview(p);updateUser();toast("Your profile has been saved!");
+});
+
 function logout(){currentUser="";localStorage.removeItem(KEY_SESSION);updateUser();toast("You have logged out.");showPage("home")}
-function updateUser(){$("userArea").innerHTML=currentUser?`<div class="profile-line"><div class="avatar" style="width:31px;height:31px">${escapeHTML(currentUser[0].toUpperCase())}</div><span style="font-size:13px">${escapeHTML(currentUser)}</span></div><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
+function updateUser(){const p=currentProfile();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="font-size:18px;vertical-align:middle">${escapeHTML(p?.avatar||"🎮")}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
 updateUser();$("statPosts").textContent=posts.length;makeSidebar();renderFeed();
 </script>
 </body>
