@@ -33,6 +33,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
 .banner-ember{background:radial-gradient(circle at 75% 40%,#ffb34788,transparent 25%),linear-gradient(115deg,#210c16,#7a241c,#30101e)}
 .profile-post-empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #354968;border-radius:14px}
 
+.profile-lock{position:relative;opacity:.58}.profile-lock::after{content:"🔒 LOCKED — BUY A COSMETIC TO UNLOCK";display:block;margin-top:8px;font-size:11px;letter-spacing:.7px;color:#ffcf70}.locked-field{pointer-events:none;filter:grayscale(.8)}
 </style>
 </head>
 <body>
@@ -107,7 +108,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
 
 <section id="store" class="page">
   <div class="section-head"><div><div class="eyebrow">GAMEHUB EXCLUSIVES</div><h2>Cosmetic Store</h2><p>Customize your GAMEHUB profile. These items affect only your website profile—not your games or in-game inventory.</p></div></div>
-  <div class="notice" style="margin-bottom:18px">Real-money checkout is not connected yet. The prices below are proposed storefront prices; purchases are disabled until secure checkout and server-side order verification are configured.</div>
+  <div class="notice" style="margin-bottom:18px">New accounts can only change their display name for free. Other profile options are locked until a cosmetic is purchased. Real-money checkout is not connected yet, so purchases and unlocks are not active until secure checkout and server-side order verification are configured.</div>
   <div class="games-grid">
     <article class="game-card"><div style="font-size:44px">👑</div><h3>Neon Crown</h3><p>Electric crown avatar accessory</p><strong>$2.99</strong><p><button class="secondary" onclick="storeSetupNotice()">Checkout setup required</button></p></article>
     <article class="game-card"><div style="font-size:44px">🕶️</div><h3>Shadow Shades</h3><p>Dark profile glasses</p><strong>$1.99</strong><p><button class="secondary" onclick="storeSetupNotice()">Checkout setup required</button></p></article>
@@ -133,12 +134,13 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
       <form id="profileForm">
         <h3 style="margin-top:0">Edit your profile</h3>
         <label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" maxlength="24" placeholder="How other players see you" required>
-        <label for="profileBio">About me</label><textarea class="field" id="profileBio" maxlength="240" placeholder="Tell the community what games you play, what you enjoy, or what you're hunting for..."></textarea>
+        <label for="profileBio">About me <span style="color:#62e68c;font-size:11px">FREE</span></label><textarea class="field" id="profileBio" maxlength="240" placeholder="Tell the community a little about yourself..."></textarea>
         <div class="form-row">
-          <div><label for="profileAvatar">Avatar</label><select class="field" id="profileAvatar"><option>🎮</option><option>👾</option><option>🐉</option><option>🤖</option><option>🦊</option><option>🐺</option><option>💀</option><option>⚔️</option><option>🚀</option><option>👑</option><option>🔥</option><option>🌌</option></select></div>
-          <div><label for="profileColor">Profile accent</label><select class="field" id="profileColor"><option value="blue">Neon blue</option><option value="purple">Electric purple</option><option value="green">Toxic green</option><option value="red">Crimson red</option><option value="gold">Gold</option><option value="pink">Hot pink</option></select></div>
+          <div class="profile-lock"><label for="profileAvatar">Avatar 🔒</label><select class="field locked-field" id="profileAvatar" disabled><option>🎮</option><option>👾</option><option>🐉</option><option>🤖</option><option>🦊</option><option>🐺</option><option>💀</option><option>⚔️</option><option>🚀</option><option>👑</option><option>🔥</option><option>🌌</option></select></div>
+          <div class="profile-lock"><label for="profileColor">Profile accent 🔒</label><select class="field locked-field" id="profileColor" disabled><option value="blue">Neon blue</option><option value="purple">Electric purple</option><option value="green">Toxic green</option><option value="red">Crimson red</option><option value="gold">Gold</option><option value="pink">Hot pink</option></select></div>
         </div>
-        <label for="profileBanner">Profile banner</label><select class="field" id="profileBanner"><option value="space">Deep space</option><option value="cyber">Cyber grid</option><option value="sunset">Neon sunset</option><option value="ice">Frozen world</option><option value="ember">Ember storm</option></select>
+        <div class="profile-lock"><label for="profileBanner">Profile banner 🔒</label><select class="field locked-field" id="profileBanner" disabled><option value="space">Deep space</option><option value="cyber">Cyber grid</option><option value="sunset">Neon sunset</option><option value="ice">Frozen world</option><option value="ember">Ember storm</option></select></div>
+        <div class="notice">Your display name and bio are free to customize. Avatars, profile accent colors, and banners stay locked until cosmetics are purchased. Store checkout is not connected yet.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="primary" type="submit">Save profile</button><button class="secondary" type="button" onclick="resetProfileForm()">Reset changes</button></div>
       </form>
     </div>
@@ -276,9 +278,9 @@ function loadProfileForm(){
   const p=currentProfile();if(!p)return;
   $("profileDisplayName").value=p.displayName||currentUser;
   $("profileBio").value=p.bio||"";
-  $("profileAvatar").value=p.avatar||"🎮";
-  $("profileColor").value=p.color||"blue";
-  $("profileBanner").value=p.banner||"space";
+  $("profileAvatar").value="🎮";
+  $("profileColor").value="blue";
+  $("profileBanner").value="space";
   applyProfilePreview(p);
 }
 function previewProfileForm(){
@@ -296,7 +298,9 @@ function resetProfileForm(){loadProfileForm();toast("Unsaved changes were reset.
 ["profileDisplayName","profileBio","profileAvatar","profileColor","profileBanner"].forEach(id=>{$(id).addEventListener("input",previewProfileForm);$(id).addEventListener("change",previewProfileForm);});
 $("profileForm").addEventListener("submit",e=>{
   e.preventDefault();if(!currentUser)return;
-  const p=currentProfile();p.displayName=$("profileDisplayName").value.trim()||currentUser;p.bio=$("profileBio").value.trim();p.avatar=$("profileAvatar").value;p.color=$("profileColor").value;p.banner=$("profileBanner").value;
+  const p=currentProfile();p.displayName=$("profileDisplayName").value.trim()||currentUser;
+  // Display name and bio are free. Other profile cosmetics remain locked until verified store purchases are connected.
+  p.bio=$("profileBio").value.trim();p.avatar="🎮";p.color="blue";p.banner="space";
   save();applyProfilePreview(p);updateUser();toast("Your profile has been saved!");
 });
 
