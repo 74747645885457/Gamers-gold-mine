@@ -1,4 +1,48 @@
-<!DOCTYPE html>
+t s=`${p.title}\nGame: ${p.game}\nBy: ${p.author}\n\n${p.body}`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast("Discovery copied!")).catch(()=>toast("Copy isn't available here."));else toast("Clipboard isn't available in this browser.")}
+function checkPostContent(title,body,tag){
+ const raw=[title,body,tag].join(" ");
+ const normalized=raw.toLowerCase()
+  .replace(/0/g,"o").replace(/1/g,"i").replace(/3/g,"e")
+  .replace(/4/g,"a").replace(/5/g,"s").replace(/7/g,"t")
+  .replace(/[@$]/g,"");
+ const blockedWords=["fuck","shit","bullshit","bitch","bastard","asshole","motherfucker","cunt","dickhead","dick","piss","slut","whore","porn","xxx","nudes","blowjob","handjob","orgasm"];
+ const found=blockedWords.some(word=>new RegExp("(^|[^a-z])"+word+"([^a-z]|$)","i").test(normalized));
+ const blockedPhrases=["kill yourself","go die","i will rape","i am going to rape"];
+ return found || blockedPhrases.some(phrase=>normalized.includes(phrase));
+}
+$("postForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ if(!currentUser){showPage("login");return}
+ const title=$("postTitle").value.trim(), body=$("postBody").value.trim(), tag=$("postTag").value.trim();
+ const message=$("moderationMessage");
+ if(!title||!body)return;
+ if(checkPostContent(title,body,tag)){
+  message.style.display="block";
+  message.textContent="This post was not published because it may contain profanity or explicit/inappropriate language. Please edit it and try again.";
+  message.style.borderColor="var(--danger)";
+  $("postTitle").focus();
+  toast("Post blocked by the content filter.");
+  return;
+ }
+ message.style.display="none";
+ let p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),game:$("gameSelect").value,title,body,type:$("postType").value,tag,author:currentUser,created:Date.now(),likes:[]};
+ posts.unshift(p);save();e.target.reset();activeGame=p.game;toast("Your discovery passed the basic content check and was published!");showPage("community");setGame(p.game)
+});
+$("suggestGameForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("suggestGameName").value.trim();
+ const desc=$("suggestGameDesc").value.trim()||"Community discoveries";
+ const icon=$("suggestGameIcon").value.trim()||"🎮";
+ if(!name){toast("Please enter a game name.");return}
+ if(GAMES.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast("That game is already in the directory.");return}
+ const file=$("suggestGameImage").files[0];
+ if(file && !file.type.startsWith("image/")){toast("Please choose an image file.");return}
+ if(file && file.size>700*1024){toast("Please use a cover picture smaller than 700 KB.");return}
+ const addGame=image=>{
+   const game={name,desc,icon,color:"#43b8ff",custom:true};
+   if(image)game.image=image;
+   GAMES.push(game);
+   try { save(); } catch(err) {<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -77,7 +121,8 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
       <label for="postTitle">Discovery title</label><input class="field" id="postTitle" maxlength="90" placeholder="Example: Hidden village under the ice..." required>
       <label for="postBody">Tell the community what you found</label><textarea class="field" id="postBody" maxlength="1600" placeholder="Share details, steps, coordinates, seed, or how other players can find it..." required></textarea>
       <div class="form-row"><div><label for="postType">Type of find</label><select class="field" id="postType"><option>Rare find</option><option>Secret / Easter egg</option><option>Tip / Guide</option><option>Seed / Location</option><option>Glitch</option><option>Achievement</option><option>Other</option></select></div><div><label for="postTag">Optional short tag</label><input class="field" id="postTag" maxlength="24" placeholder="e.g. 1.21, coordinates"></div></div>
-      <div class="notice">Your post is saved in this browser in this starter version. Other people using their own devices will not see it until you connect a shared online database and deploy the site.</div>
+      <div class="notice">Before publishing, GAMEHUB checks the title, description, and tag for common profanity and explicit language. This is a basic browser filter, not a perfect AI or human review system; users may get around it. Posts are still saved only in this browser in this starter version.</div>
+      <div id="moderationMessage" class="notice" role="status" aria-live="polite" style="display:none;margin-top:12px"></div>
       <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="primary" type="submit">Publish discovery ↗</button><button class="secondary" type="button" onclick="showPage('community')">Cancel</button></div>
     </form>
   </div>
@@ -220,23 +265,7 @@ function renderFeed(){
  $("feedList").innerHTML=list.map(p=>`<article class="post"><div class="post-top"><div class="author"><div class="avatar">${escapeHTML(p.author.slice(0,1).toUpperCase())}</div><div><strong>${escapeHTML(p.author)}</strong><div class="muted">${new Date(p.created).toLocaleString()}</div></div></div><span class="tag">${escapeHTML(p.game)}</span></div><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p><div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"><span class="tag">${escapeHTML(p.type)}</span>${p.tag?`<span class="tag">#${escapeHTML(p.tag)}</span>`:""}</div><div class="post-actions"><button onclick="likePost('${p.id}')">♡ ${p.likes.length} Likes</button><button onclick="copyPost('${p.id}')">⧉ Copy details</button></div></article>`).join("");
 }
 function likePost(id){if(!currentUser){toast("Log in to like discoveries.");showPage("login");return}let p=posts.find(x=>x.id===id);if(!p)return;if(p.likes.includes(currentUser))p.likes=p.likes.filter(x=>x!==currentUser);else p.likes.push(currentUser);save();renderFeed()}
-function copyPost(id){let p=posts.find(x=>x.id===id);if(!p)return;let s=`${p.title}\nGame: ${p.game}\nBy: ${p.author}\n\n${p.body}`;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>toast("Discovery copied!")).catch(()=>toast("Copy isn't available here."));else toast("Clipboard isn't available in this browser.")}
-$("postForm").addEventListener("submit",e=>{e.preventDefault();if(!currentUser){showPage("login");return}let p={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),game:$("gameSelect").value,title:$("postTitle").value.trim(),body:$("postBody").value.trim(),type:$("postType").value,tag:$("postTag").value.trim(),author:currentUser,created:Date.now(),likes:[]};if(!p.title||!p.body)return;posts.unshift(p);save();e.target.reset();activeGame=p.game;toast("Your discovery was published!");showPage("community");setGame(p.game)});
-$("suggestGameForm").addEventListener("submit",e=>{
- e.preventDefault();
- const name=$("suggestGameName").value.trim();
- const desc=$("suggestGameDesc").value.trim()||"Community discoveries";
- const icon=$("suggestGameIcon").value.trim()||"🎮";
- if(!name){toast("Please enter a game name.");return}
- if(GAMES.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast("That game is already in the directory.");return}
- const file=$("suggestGameImage").files[0];
- if(file && !file.type.startsWith("image/")){toast("Please choose an image file.");return}
- if(file && file.size>700*1024){toast("Please use a cover picture smaller than 700 KB.");return}
- const addGame=image=>{
-   const game={name,desc,icon,color:"#43b8ff",custom:true};
-   if(image)game.image=image;
-   GAMES.push(game);
-   try { save(); } catch(err) {
+function copyPost(id){let p=posts.find(x=>x.id===id);if(!p)return;le
      GAMES.pop();
      toast("That image is too large for this browser's local storage. Try a smaller image.");
      return;
