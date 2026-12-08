@@ -22,7 +22,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
 .profile-preview{overflow:hidden;border:1px solid #344b69;border-radius:16px;background:#101a2b}
 .profile-banner{height:135px;transition:background .2s}
 .profile-preview-main{display:flex;gap:16px;align-items:center;padding:0 20px 18px}
-.profile-big-avatar{width:82px;height:82px;margin-top:-34px;position:relative;display:grid;place-items:center;font-size:43px;border-radius:22px;background:#0c1727;border:4px solid #101a2b;box-shadow:0 0 0 2px var(--profile-accent,#43b8ff)}
+.profile-big-avatar{width:112px;height:148px;margin-top:-48px;position:relative;display:grid;place-items:center;border-radius:18px;background:linear-gradient(180deg,#14243a,#0a1321);border:4px solid #101a2b;box-shadow:0 0 0 2px var(--profile-accent,#43b8ff);overflow:hidden}.avatar-figure{width:100%;height:100%;display:block}.avatar-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.avatar-controls label{display:block;font-size:12px;color:#b8c8df;margin-bottom:5px}.avatar-stage{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.avatar-note{font-size:12px;color:var(--muted);line-height:1.5}@media(max-width:560px){.avatar-controls{grid-template-columns:1fr}}
 .profile-preview-main h2{margin:10px 0 3px;color:var(--profile-accent,#43b8ff)}
 .profile-preview-main p{margin:0;color:#b8c8df;line-height:1.5;overflow-wrap:anywhere}
 .accent-blue{--profile-accent:#43b8ff}.accent-purple{--profile-accent:#a78bfa}.accent-green{--profile-accent:#62e68c}.accent-red{--profile-accent:#ff647c}.accent-gold{--profile-accent:#ffd166}.accent-pink{--profile-accent:#ff70c8}
@@ -110,7 +110,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
 </section>
 
 <section id="store" class="page">
-  <div class="section-head"><div><div class="eyebrow">GAMEHUB EXCLUSIVES</div><h2>Cosmetic Store</h2><p>Customize your GAMEHUB profile. These items affect only your website profile—not your games or in-game inventory.</p></div></div>
+  <div class="section-head"><div><div class="eyebrow">GAMEHUB EXCLUSIVES</div><h2>Cosmetic Store</h2><p>Customize your GAMEHUB character with individual clothing, hairstyles, shoes and accessories, plus profile styling.</p></div></div>
   <div class="notice" style="margin-bottom:18px">New accounts can only change their display name for free. Other profile options are locked until a cosmetic is purchased. Real-money checkout is not connected yet, so purchases and unlocks are not active until secure checkout and server-side order verification are configured.</div>
   <div class="panel form-panel" style="margin-bottom:18px">
     <div class="eyebrow">MONTHLY ROTATION</div><h3 id="shopMonthTitle">This month's featured cosmetics</h3>
@@ -132,7 +132,7 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
     <div class="panel" style="padding:24px;margin-bottom:18px">
       <div id="profilePreview" class="profile-preview accent-blue">
         <div class="profile-banner banner-space" id="previewBanner"></div>
-        <div class="profile-preview-main"><div class="profile-big-avatar" id="previewAvatar">🎮</div><div><h2 id="previewName">Player</h2><p id="previewBio">Your bio will appear here.</p></div></div>
+        <div class="profile-preview-main"><div class="profile-big-avatar" id="previewAvatar" aria-label="Your customizable character"></div><div><h2 id="previewName">Player</h2><p id="previewBio">Your bio will appear here.</p><div id="profileNameplateDisplay" class="muted" style="margin-top:7px"></div></div></div>
       </div>
       <div class="notice">Live preview — your changes appear here before you save them.</div>
     </div>
@@ -141,12 +141,22 @@ footer{border-top:1px solid #233149;padding:28px 0;color:#7587a2;font-size:12px;
         <h3 style="margin-top:0">Edit your profile</h3>
         <label for="profileDisplayName">Display name</label><input class="field" id="profileDisplayName" maxlength="24" placeholder="How other players see you" required>
         <label for="profileBio">About me <span style="color:#62e68c;font-size:11px">FREE</span></label><textarea class="field" id="profileBio" maxlength="240" placeholder="Tell the community a little about yourself..."></textarea>
+        <div id="avatarLock" class="avatar-editor-panel">
+          <h3 style="margin:18px 0 4px">Your character</h3><p class="avatar-note">A detailed, lightweight 2D character illustration — designed to look game-realistic without heavy 3D graphics or demanding your Chromebook.</p>
+          <div class="avatar-controls">
+            <div><label for="avatarSkin">Skin tone</label><select class="field" id="avatarSkin"><option value="#f2c6a0">Light</option><option value="#d99b70">Warm tan</option><option value="#a96845">Brown</option><option value="#70432f">Deep brown</option><option value="#f0d7c1">Pale</option></select></div>
+            <div><label for="avatarHair">Hairstyle</label><select class="field" id="avatarHair"><option value="short">Short</option><option value="swept">Swept back</option><option value="curly">Curly</option><option value="long">Long</option><option value="buzz">Buzz cut</option></select></div>
+            <div><label for="avatarHairColor">Hair color</label><select class="field" id="avatarHairColor"><option value="#25232a">Black</option><option value="#59402e">Brown</option><option value="#b98245">Blonde</option><option value="#a83e38">Red</option><option value="#d7dce5">Silver</option></select></div>
+            <div><label for="avatarTop">Top / jacket</label><select class="field" id="avatarTop"><option value="#263f60">Navy hoodie</option><option value="#202329">Black jacket</option><option value="#8c3038">Red jacket</option><option value="#47745d">Green shirt</option><option value="#d1d5dc">White shirt</option><option value="#6d4a91">Purple hoodie</option></select></div>
+            <div><label for="avatarBottom">Trousers</label><select class="field" id="avatarBottom"><option value="#26364a">Dark jeans</option><option value="#15171d">Black trousers</option><option value="#77716a">Gray cargos</option><option value="#59412f">Brown cargos</option></select></div>
+            <div><label for="avatarAccessory">Accessory</label><select class="field" id="avatarAccessory"><option value="none">None</option><option value="cap">Baseball cap</option><option value="glasses">Glasses</option><option value="mask">Face mask</option><option value="headphones">Headphones</option></select></div>
+          </div>
+        </div>
         <div class="form-row">
-          <div class="profile-lock" id="avatarLock"><label for="profileAvatar">Avatar 🔒</label><select class="field locked-field" id="profileAvatar" disabled><option>🎮</option><option value="∞">∞ Infinite</option><option>👾</option><option>🕶️</option><option>🐲</option><option>💠</option><option>🐉</option><option>🤖</option><option>🦊</option><option>🐺</option><option>💀</option><option>⚔️</option><option>🚀</option><option>👑</option><option>🔥</option><option>🌌</option></select></div>
           <div class="profile-lock" id="colorLock"><label for="profileColor">Profile accent 🔒</label><select class="field locked-field" id="profileColor" disabled><option value="blue">Neon blue</option><option value="yinyang">Black &amp; white — Yin-Yang</option><option value="cosmic">Cosmic violet</option><option value="flame">Flame orange</option><option value="diamond">Diamond ice</option><option value="dragon">Dragon green</option><option value="purple">Electric purple</option><option value="green">Toxic green</option><option value="red">Crimson red</option><option value="gold">Gold</option><option value="pink">Hot pink</option></select></div>
         </div>
         <div class="profile-lock" id="bannerLock"><label for="profileBanner">Profile banner 🔒</label><select class="field locked-field" id="profileBanner" disabled><option value="space">Deep space</option><option value="yinyang">Yin-Yang</option><option value="cosmic">Cosmic galaxy</option><option value="flame">Flame storm</option><option value="diamond">Diamond world</option><option value="dragon">Dragon realm</option><option value="cyber">Cyber grid</option><option value="sunset">Neon sunset</option><option value="ice">Frozen world</option><option value="ember">Ember storm</option></select></div>
-        <div class="notice">Your display name and bio are free to customize. Avatars, profile accent colors, and banners stay locked until cosmetics are purchased. Store checkout is not connected yet.</div>
+        <div class="notice">Your display name and bio are free to customize. Profile styling stays locked until cosmetics are purchased. Your human character can be customized with available wardrobe options. Store checkout is not connected yet.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><button class="primary" type="submit">Save profile</button><button class="secondary" type="button" onclick="resetProfileForm()">Reset changes</button></div>
       </form>
     </div>
@@ -298,7 +308,10 @@ $("registerForm").addEventListener("submit",e=>{e.preventDefault();let name=$("r
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();let name=$("loginName").value.trim(),pass=$("loginPass").value,u=users[name.toLowerCase()];if(!u||u.password!==pass){toast("Username or password is incorrect.");return}currentUser=u.name;localStorage.setItem(KEY_SESSION,currentUser);updateUser();toast("You're logged in!");showPage("community")});
 
 const COSMETIC_CATEGORIES=[
-  {id:"avatars",name:"Avatars",items:["Cyber Knight","Frost Wolf","Void Samurai","Neon Fox","Mecha Raven","Crystal Golem","Solar Dragon","Phantom Pilot","Arcade Bot","Storm Panther"]},
+  {id:"clothing",name:"Clothing",items:["Street Hoodie","Bomber Jacket","Tactical Jacket"," varsity Jacket","Graphic Tee","Leather Jacket","Oversized Sweatshirt","Track Jacket","Winter Coat","Gaming Jersey"]},
+  {id:"accessories",name:"Accessories",items:["Runner Cap","Gaming Headset","Sport Glasses","Face Mask","Chain Necklace","Utility Backpack","Beanie","Wristbands","Pendant","Shoulder Bag"]},
+  {id:"hairstyles",name:"Hairstyles",items:["Textured Crop","Swept Hair","Curly Style","Long Layers","Buzz Cut","Side Part","Braided Style","Wavy Hair","Undercut","Messy Fringe"]},
+  {id:"shoes",name:"Shoes",items:["High-Top Sneakers","Running Shoes","Street Boots","Classic Trainers","Basketball Shoes","Skate Shoes","Hiking Boots","Slip-On Sneakers","Combat Boots","Retro Sneakers"]},
   {id:"banners",name:"Banners",items:["Nebula Drift","Pixel Skyline","Frozen Citadel","Volcanic Rift","Cyber City","Ancient Temple","Starfield","Deep Ocean","Haunted Forest","Golden Desert"]},
   {id:"borders",name:"Profile Borders",items:["Neon Circuit","Molten Edge","Ice Shards","Royal Trim","Glitch Frame","Starlight Ring","Shadow Steel","Dragon Scale","Prism Edge","Electric Pulse"]},
   {id:"namefx",name:"Username Effects",items:["Chromatic","Electric","Holographic","Ember","Frost","Golden","Glitch","Starlit","Toxic","Prismatic"]},
@@ -340,10 +353,10 @@ function renderCosmeticCollection(){
   if(title)title.textContent=month+" — monthly shop stock";
   if(note)note.textContent="Five unique items are stocked for the month. Each purchase removes one from this month’s shelf; the empty space stays empty until next month. Owned items never appear again.";
   const featured=monthlyFeatured();
-  shop.innerHTML=featured.length?featured.map(c=>`<article class="game-card"><div style="font-size:40px">${c.icon}</div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><p>Individual cosmetic unlock</p><strong>$${c.price.toFixed(2)}</strong><p><button class="primary" onclick="demoUnlockCosmetic('${c.id}')">Demo unlock — no charge</button></p></article>`).join(""):`<p class="muted">This month’s five-item stock is sold out. New cosmetics arrive next month.</p>`;
+  shop.innerHTML=featured.length?featured.map(c=>`<article class="game-card"><div style="height:62px;display:flex;align-items:center;justify-content:center;color:#b9d9f4"><svg width="74" height="58" viewBox="0 0 74 58" aria-hidden="true">${c.category==='shoes'?'<path d="M12 37 Q24 36 31 22 L43 27 Q49 39 63 39 Q68 40 67 48 L12 48Z" fill="#8296aa" stroke="#d4e2ef" stroke-width="2"/><path d="M17 43H62" stroke="#27384b" stroke-width="3"/>':c.category==='accessories'?'<path d="M15 33 Q18 12 38 12 Q59 12 61 33 L15 33Z" fill="#9a8050" stroke="#e3d2ac" stroke-width="2"/><path d="M36 32 Q54 30 68 37 Q52 42 36 35Z" fill="#9a8050" stroke="#e3d2ac"/>':c.category==='hairstyles'?'<ellipse cx="37" cy="34" rx="18" ry="20" fill="#b98768"/><path d="M19 34 Q16 8 39 9 Q62 10 56 35 Q48 20 29 26Z" fill="#34313a" stroke="#b6c8d8" stroke-width="1.5"/>':'<path d="M20 13 Q37 2 54 13 L64 25 L54 31 L49 24 L49 52 L25 52 L25 24 L20 31 L10 25Z" fill="#466b91" stroke="#c7d9e8" stroke-width="1.5"/><path d="M30 13 Q37 20 44 13" fill="none" stroke="#d9e7f2" stroke-width="2"/>'}</svg></div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><p>Individual cosmetic unlock</p><strong>$${c.price.toFixed(2)}</strong><p><button class="primary" onclick="demoUnlockCosmetic('${c.id}')">Demo unlock — no charge</button></p></article>`).join(""):`<p class="muted">This month’s five-item stock is sold out. New cosmetics arrive next month.</p>`;
   if(status)status.textContent=`You own ${owned.size} cosmetics. The shop started with five items this month; each one you unlock permanently leaves this month’s stock. Your collection never expires.`;
   const items=COSMETIC_CATALOG.filter(c=>owned.has(c.id));
-  list.innerHTML=items.length?items.map(c=>`<article class="game-card"><div style="font-size:34px">${c.icon}</div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><strong>OWNED</strong></article>`).join(""):`<p class="muted">You haven't unlocked any cosmetics yet.</p>`;
+  list.innerHTML=items.length?items.map(c=>`<article class="game-card"><div style="height:48px;display:flex;align-items:center;justify-content:center;color:#b9d9f4"><span style="font-size:12px;letter-spacing:1px">${c.categoryName.toUpperCase()}</span></div><div class="tag">${c.categoryName}</div><h3>${c.name}</h3><strong>OWNED</strong></article>`).join(""):`<p class="muted">You haven't unlocked any cosmetics yet.</p>`;
 }
 function demoUnlockCosmetic(id){
   if(!currentUser){toast("Log in first to unlock cosmetics.");showPage("login");return;}
@@ -370,17 +383,25 @@ function renderNameplates(){
   panel.style.display=earned.length?"block":"none";
   list.innerHTML=earned.map(n=>`<span class="tag" style="padding:9px 14px;border:1px solid var(--accent)">${n}</span>`).join("");
 }
+function characterSvg(p={}){
+  const skin=p.skin||"#f2c6a0",hair=p.hairColor||"#25232a",top=p.top||"#263f60",bottom=p.bottom||"#26364a",style=p.hair||"short",acc=p.accessory||"none";
+  const hairShapes={short:'<path d="M25 39 Q22 8 50 9 Q78 8 75 40 L69 30 Q51 20 31 31Z"/>',swept:'<path d="M24 39 Q18 9 52 8 Q78 7 78 30 Q60 18 43 25 Q34 28 24 39Z"/>',curly:'<path d="M24 39 Q17 22 28 17 Q31 5 43 12 Q53 2 61 13 Q78 9 77 30 L70 38 Q65 21 51 24 Q34 20 24 39Z"/>',long:'<path d="M24 35 Q20 7 51 8 Q79 8 76 39 L76 73 L66 80 L67 32 Q49 18 31 32 L31 80 L23 73Z"/>',buzz:'<path d="M27 32 Q27 11 50 10 Q73 11 73 32 L68 25 Q50 18 32 26Z"/>'};
+  let accessory='';if(acc==='cap')accessory='<path d="M25 28 Q29 8 51 9 Q71 9 75 28 L25 28Z" fill="#26384e" stroke="#a9c5df" stroke-width="1.5"/><path d="M48 27 Q67 25 80 32 Q61 36 48 30Z" fill="#26384e"/>';if(acc==='glasses')accessory='<g fill="none" stroke="#202a37" stroke-width="3"><rect x="30" y="37" width="16" height="10" rx="3"/><rect x="54" y="37" width="16" height="10" rx="3"/><path d="M46 41H54"/></g>';if(acc==='mask')accessory='<path d="M31 45 Q50 54 69 45 L67 58 Q50 67 33 58Z" fill="#283c55" stroke="#b8d0e4"/>';if(acc==='headphones')accessory='<path d="M25 44V34 Q25 8 50 8 Q75 8 75 34V44" fill="none" stroke="#b7c9db" stroke-width="5"/><rect x="21" y="36" width="9" height="18" rx="4" fill="#536b83"/><rect x="70" y="36" width="9" height="18" rx="4" fill="#536b83"/>';
+  return `<svg class="avatar-figure" viewBox="0 0 100 150" role="img" aria-label="Custom human game avatar"><defs><linearGradient id="shirtShade" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".2"/><stop offset="1" stop-color="#000000" stop-opacity=".18"/></linearGradient></defs><ellipse cx="50" cy="145" rx="32" ry="4" fill="#000" opacity=".3"/><path d="M35 105 L31 145 L47 145 L50 119 L54 145 L70 145 L65 105Z" fill="${bottom}" stroke="#0a1420" stroke-width="2"/><path d="M35 72 Q20 74 18 94 L13 118 L29 122 L38 97 L37 124 L63 124 L62 97 L71 122 L87 118 L82 94 Q80 74 65 72Z" fill="${top}" stroke="#0a1420" stroke-width="2"/><path d="M35 75 Q50 86 65 75" fill="none" stroke="url(#shirtShade)" stroke-width="4"/><rect x="43" y="61" width="14" height="17" rx="5" fill="${skin}"/><ellipse cx="50" cy="40" rx="24" ry="29" fill="${skin}" stroke="#5b463a" stroke-opacity=".45"/><path d="M28 42 Q25 15 50 13 Q75 15 72 42 Q68 24 50 23 Q33 23 28 42Z" fill="${hair}"/>${hairShapes[style]||hairShapes.short}<path d="M39 43h4 M57 43h4" stroke="#352a27" stroke-width="2.4" stroke-linecap="round"/><path d="M44 55 Q50 59 56 55" fill="none" stroke="#9a5d52" stroke-width="1.8" stroke-linecap="round"/>${accessory}<path d="M38 124 L62 124" stroke="#d7e4f0" stroke-opacity=".35" stroke-width="2"/></svg>`;
+}
+function readCharacterControls(){return {skin:$('avatarSkin').value,hair:$('avatarHair').value,hairColor:$('avatarHairColor').value,top:$('avatarTop').value,bottom:$('avatarBottom').value,accessory:$('avatarAccessory').value};}
+function updateCharacterPreview(){const node=$('previewAvatar');if(node)node.innerHTML=characterSvg(readCharacterControls());}
 function currentProfile(){
   if(!currentUser)return null;
   const u=users[currentUser.toLowerCase()];if(!u)return null;
-  if(!u.profile)u.profile={displayName:u.name,bio:"",avatar:"🎮",color:"blue",banner:"space"};
+  if(!u.profile)u.profile={displayName:u.name,bio:"",avatar:"🎮",color:"blue",banner:"space",skin:"#f2c6a0",hair:"short",hairColor:"#25232a",top:"#263f60",bottom:"#26364a",accessory:"none"};
   return u.profile;
 }
 function applyProfilePreview(p){
   if(!p)return;
   $("previewName").textContent=p.displayName||currentUser;
   $("previewBio").textContent=p.bio||"Your bio will appear here.";
-  $("previewAvatar").textContent=p.avatar||"🎮";
+  $("previewAvatar").innerHTML=characterSvg(p);
   $("previewBanner").className="profile-banner banner-"+(p.banner||"space");
   $("profilePreview").className="profile-preview accent-"+(p.color||"blue");
 }
@@ -388,14 +409,14 @@ function loadProfileForm(){
   const p=currentProfile();if(!p)return;
   $("profileDisplayName").value=p.displayName||currentUser;
   $("profileBio").value=p.bio||"";
-  $("profileAvatar").value=p.avatar||"🎮";
+  $("avatarSkin").value=p.skin||"#f2c6a0";$("avatarHair").value=p.hair||"short";$("avatarHairColor").value=p.hairColor||"#25232a";$("avatarTop").value=p.top||"#263f60";$("avatarBottom").value=p.bottom||"#26364a";$("avatarAccessory").value=p.accessory||"none";
   $("profileColor").value=p.color||"blue";
   $("profileBanner").value=p.banner||"space";
   syncSecretCosmeticControls(!!p.secretSetUnlocked);
   applyProfilePreview(p);
 }
 function syncSecretCosmeticControls(unlocked){
-  [["profileAvatar","avatarLock"],["profileColor","colorLock"],["profileBanner","bannerLock"]].forEach(([field,lock])=>{
+  [["profileColor","colorLock"],["profileBanner","bannerLock"]].forEach(([field,lock])=>{
     $(field).disabled=!unlocked;
     $(field).classList.toggle("locked-field",!unlocked);
     $(lock).classList.toggle("secret-unlocked",unlocked);
@@ -404,7 +425,8 @@ function syncSecretCosmeticControls(unlocked){
   });
 }
 function previewProfileForm(){
-  applyProfilePreview({displayName:$("profileDisplayName").value.trim()||currentUser,bio:$("profileBio").value,avatar:$("profileAvatar").value,color:$("profileColor").value,banner:$("profileBanner").value});
+  const character=readCharacterControls();
+  applyProfilePreview({...character,displayName:$("profileDisplayName").value.trim()||currentUser,bio:$("profileBio").value,color:$("profileColor").value,banner:$("profileBanner").value});
 }
 function renderProfile(){
   $("profileGuest").style.display=currentUser?"none":"block";
@@ -413,22 +435,24 @@ function renderProfile(){
   loadProfileForm();
   const mine=posts.filter(p=>p.author===currentUser).sort((a,b)=>b.created-a.created);
   renderNameplates();
+  const plates=earnedNameplates();$("profileNameplateDisplay").textContent=plates.join(" · ");
   $("myProfilePosts").innerHTML=mine.length?mine.map(p=>`<article class="post"><div class="post-top"><span class="tag">${escapeHTML(p.game)}</span><span class="muted">${new Date(p.created).toLocaleDateString()}</span></div><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.body)}</p><div class="muted">♡ ${p.likes.length} likes</div></article>`).join(""):`<div class="profile-post-empty">You haven't posted any discoveries yet.</div>`;
 }
 function resetProfileForm(){loadProfileForm();toast("Unsaved changes were reset.");}
-["profileDisplayName","profileBio","profileAvatar","profileColor","profileBanner"].forEach(id=>{$(id).addEventListener("input",previewProfileForm);$(id).addEventListener("change",previewProfileForm);});
+["profileDisplayName","profileBio","profileColor","profileBanner","avatarSkin","avatarHair","avatarHairColor","avatarTop","avatarBottom","avatarAccessory"].forEach(id=>{$(id).addEventListener("input",previewProfileForm);$(id).addEventListener("change",previewProfileForm);});
 $("profileForm").addEventListener("submit",e=>{
   e.preventDefault();if(!currentUser)return;
   const p=currentProfile();p.displayName=$("profileDisplayName").value.trim()||currentUser;
   // Display name and bio are free. Other profile cosmetics remain locked until verified store purchases are connected.
   p.bio=$("profileBio").value.trim();
-  if(p.secretSetUnlocked){p.avatar=$("profileAvatar").value;p.color=$("profileColor").value;p.banner=$("profileBanner").value;}
-  else {p.avatar="🎮";p.color="blue";p.banner="space";}
+  Object.assign(p,readCharacterControls());
+  if(p.secretSetUnlocked){p.color=$("profileColor").value;p.banner=$("profileBanner").value;}
+  else {p.color="blue";p.banner="space";}
   save();applyProfilePreview(p);updateUser();toast("Your profile has been saved!");
 });
 
 function logout(){currentUser="";localStorage.removeItem(KEY_SESSION);updateUser();toast("You have logged out.");showPage("home")}
-function updateUser(){const p=currentProfile();updateCreatorAccess();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="font-size:18px;vertical-align:middle">${escapeHTML(p?.avatar||"🎮")}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
+function updateUser(){const p=currentProfile();updateCreatorAccess();$("userArea").innerHTML=currentUser?`<button class="secondary" onclick="showPage('profile')"><span style="display:inline-flex;width:24px;height:30px;vertical-align:middle;overflow:hidden;border-radius:5px">${p?characterSvg(p):""}</span> ${escapeHTML(p?.displayName||currentUser)}</button><button class="secondary" onclick="logout()">Log out</button>`:`<button class="secondary" onclick="showPage('login')">Log in</button><button class="primary" onclick="showPage('register')">Join free</button>`}
 updateUser();
 function unlockSecretPlanetSet(){
   if(!currentUser){toast("Log in first to claim the secret cosmetic set.");showPage("login");return;}
